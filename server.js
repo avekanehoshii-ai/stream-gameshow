@@ -11,41 +11,95 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 let gameState = {
     buzzerLocked: false,
-    buzzedPlayer: null, // { id: socketId, name: string }
-    players: {} // { socketId: { name, score } }
+    buzzedPlayer: null, // { id: playerId, name: string }
+    players: {} // { playerId: { id, name, score, color, online, socketId } }
 };
 
 io.on('connection', (socket) => {
-    // Send initial state to newly connected client
     socket.emit('state-update', gameState);
 
-    // Register a new player
-    socket.on('join-player', (name) => {
-        gameState.players[socket.id] = { name: name, score: 0 };
+    // Join a new player
+    socket.on('join-player', ({ id, name, color }) => {
+        gameState.players[id] = {
+            id: id,
+            name: name,
+            score: 0,
+            color: color || 'blue',
+            online: true,
+            socketId: socket.id
+        };
+        socket.emit('registered', id);
         io.emit('state-update', gameState);
     });
 
-    // Handle buzzer click
-    socket.on('buzz', () => {
-        const player = gameState.players[socket.id];
+    // Rejoin existing player on refresh
+    socket.on('rejoin-player', ({ id, color }) => {
+        if (gameState.players[id]) {
+            gameState.players[id].online = true;
+            gameState.players[id].socketId = socket.id;
+            if (color) gameState.players[id].color = color;
+            socket.emit('registered', id);
+        } else {
+            socket.emit('rejoin-failed');
+        }
+        io.emit('state-update', gameState);
+    });
+
+    // Player presses buzzer
+    socket.on('buzz', (playerId) => {
+        const player = gameState.players[playerId];
         if (player && !gameState.buzzerLocked) {
             gameState.buzzerLocked = true;
-            gameState.buzzedPlayer = { id: socket.id, name: player.name };
+            gameState.buzzedPlayer = { id: playerId, name: player.name };
             
-            // Notify everyone immediately who buzzed first
-            io.emit('buzzed', { id: socket.id, name: player.name });
+            io.emit('buzzed', { id: playerId, name: player.name });
             io.emit('state-update', gameState);
         }
     });
 
-    // Host resets the buzzer
+    // Host manually highlights a player (silent override)
+    socket.on('host-force-buzz', (playerId) => {
+        const player = gameState.players[playerId];
+        if (player) {
+            gameState.buzzerLocked = true;
+            gameState.buzzedPlayer = { id: playerId, name: player.name };
+            io.emit('state-update', gameState);
+        }
+    });
+
+    // Host evaluates player answer
+    socket.on('host-evaluate-answer', ({ playerId, status }) => {
+        const player = gameState.players[playerId];
+        if (player) {
+            if (status === 'correct') {
+                player.score += 10;
+            }
+            // Unlock buzzer immediately upon evaluation
+            gameState.buzzerLocked = false;
+            gameState.buzzedPlayer = null;
+
+            io.emit('state-update', gameState);
+            io.emit('evaluation-result', { playerId, status, playerName: player.name });
+        }
+    });
+
+    // Host resets buzzer
     socket.on('host-reset', () => {
         gameState.buzzerLocked = false;
         gameState.buzzedPlayer = null;
         io.emit('state-update', gameState);
     });
 
-    // Host updates a player's score
+    // Host resets entire game
+    socket.on('host-reset-game', () => {
+        gameState.buzzerLocked = false;
+        gameState.buzzedPlayer = null;
+        gameState.players = {};
+        io.emit('state-update', gameState);
+        io.emit('game-reset-all');
+    });
+
+    // Host adjusts player scores manually
     socket.on('host-adjust-score', ({ playerId, amount }) => {
         if (gameState.players[playerId]) {
             gameState.players[playerId].score += amount;
@@ -53,7 +107,7 @@ io.on('connection', (socket) => {
         }
     });
 
-    // Host removes a player from the game
+    // Host removes a player
     socket.on('host-remove-player', (playerId) => {
         delete gameState.players[playerId];
         if (gameState.buzzedPlayer && gameState.buzzedPlayer.id === playerId) {
@@ -63,16 +117,11 @@ io.on('connection', (socket) => {
         io.emit('state-update', gameState);
     });
 
-    // Clean up when a player disconnects
+    // Mark players as offline when disconnecting
     socket.on('disconnect', () => {
-        if (gameState.players[socket.id]) {
-            const name = gameState.players[socket.id].name;
-            delete gameState.players[socket.id];
-            
-            if (gameState.buzzedPlayer && gameState.buzzedPlayer.id === socket.id) {
-                gameState.buzzerLocked = false;
-                gameState.buzzedPlayer = null;
-            }
+        const playerEntry = Object.values(gameState.players).find(p => p.socketId === socket.id);
+        if (playerEntry) {
+            playerEntry.online = false;
             io.emit('state-update', gameState);
         }
     });
@@ -80,5 +129,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-    console.log(`Server is running at http://localhost:${PORT}`);
+    console.log(`Server running at http://localhost:${PORT}`);
 });

@@ -3,98 +3,171 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stream Game Show Buzzer</title>
-    <!-- Tailwind CSS for clean styling -->
+    <title>Stream Game Show Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Clean font for stream aesthetics -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .glow-green { box-shadow: 0 0 25px rgba(16, 185, 129, 0.8); }
-        .glow-red { box-shadow: 0 0 25px rgba(239, 68, 68, 0.8); }
+        
+        /* Clean Neon Highlights */
+        .glow-active { box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
     </style>
 </head>
-<body id="body-bg" class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+<body id="body-bg" class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between select-none">
 
     <!-- Top Navigation Bar (Hidden on Stream Overlay) -->
-    <header id="nav-bar" class="border-b border-slate-800 p-4 flex justify-between items-center bg-slate-900/50 backdrop-blur">
-        <h1 class="font-bold text-lg tracking-wider text-indigo-400">⚡ STREAM SHOW CONTROLLER</h1>
-        <span id="connection-status" class="text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full font-semibold">Connected</span>
+    <header id="nav-bar" class="border-b border-slate-900 p-4 flex justify-between items-center bg-slate-900/50 backdrop-blur z-10">
+        <h1 class="font-extrabold text-sm tracking-wider text-blue-400">⚡ STREAM SHOW CONTROL PANEL</h1>
+        <span id="connection-status" class="text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full font-semibold">CONNECTED</span>
     </header>
 
-    <main class="flex-grow flex items-center justify-center p-6">
+    <main class="flex-grow flex items-center justify-center p-6 z-10">
         
-        <!-- ================= ROLE SELECTOR VIEW ================= -->
-        <div id="view-selector" class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 space-y-6 shadow-2xl">
+        <!-- ================= VIEW SELECTOR ================= -->
+        <div id="view-selector" class="hidden max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 space-y-6 shadow-2xl">
             <div class="text-center">
-                <h2 class="text-2xl font-extrabold">Welcome to the Show</h2>
-                <p class="text-sm text-slate-400 mt-2">Please select your role below to begin.</p>
+                <h2 class="text-2xl font-extrabold text-slate-100">STATION MANAGER</h2>
+                <p class="text-sm text-slate-400 mt-2">Select your access portal to begin the game.</p>
             </div>
             <div class="space-y-3">
-                <button onclick="switchRole('host')" class="w-full bg-indigo-600 hover:bg-indigo-500 py-3 px-4 rounded-xl font-bold transition">
-                    Join as Host
+                <button onclick="navigateTo('#host')" class="w-full bg-blue-600 hover:bg-blue-500 py-3 px-4 rounded-xl font-bold transition">
+                    Access Host Dashboard
                 </button>
-                <button onclick="switchRole('player-setup')" class="w-full bg-slate-800 hover:bg-slate-700 py-3 px-4 rounded-xl font-bold transition border border-slate-700">
-                    Join as Player
+                <button onclick="navigateTo('#player-setup')" class="w-full bg-slate-800 hover:bg-slate-700 py-3 px-4 rounded-xl font-bold transition border border-slate-700">
+                    Connect as Player
                 </button>
-                <button onclick="switchRole('overlay')" class="w-full bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 py-3 px-4 rounded-xl font-bold transition border border-emerald-500/30">
-                    Open Stream Overlay
+                <button onclick="navigateTo('#overlay')" class="w-full bg-slate-800/40 hover:bg-slate-800/60 text-blue-400 py-3 px-4 rounded-xl font-bold transition border border-blue-500/20">
+                    Launch Stream Overlay
                 </button>
             </div>
         </div>
 
-        <!-- ================= PLAYER SETUP VIEW ================= -->
+        <!-- ================= PLAYER SETUP ================= -->
         <div id="view-player-setup" class="hidden max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 space-y-6 shadow-2xl">
-            <h2 class="text-2xl font-extrabold text-center">Contestant Registration</h2>
+            <div class="flex justify-between items-center">
+                <button onclick="navigateTo('')" class="text-xs text-slate-400 hover:text-white transition">← Back to Menu</button>
+            </div>
+            <h2 class="text-2xl font-extrabold text-center text-blue-400 font-sans uppercase">Player Registration</h2>
             <div class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Display Name</label>
-                    <input type="text" id="player-name-input" placeholder="e.g. John Doe" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 transition text-slate-100">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Your Name</label>
+                    <input type="text" id="player-name-input" placeholder="Enter name" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 transition text-slate-100">
                 </div>
-                <button onclick="registerPlayer()" class="w-full bg-indigo-600 hover:bg-indigo-500 py-3 px-4 rounded-xl font-bold transition">
-                    Join Game Room
+                
+                <!-- Curated Theme Presets -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Choose Your Theme Color</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer text-center">
+                            <input type="radio" name="color-theme" value="blue" checked class="sr-only peer">
+                            <div class="py-2 rounded-xl bg-blue-950 border border-blue-800/40 text-xs font-bold text-blue-400 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-white transition">Blue</div>
+                        </label>
+                        <label class="cursor-pointer text-center">
+                            <input type="radio" name="color-theme" value="emerald" class="sr-only peer">
+                            <div class="py-2 rounded-xl bg-emerald-950 border border-emerald-800/40 text-xs font-bold text-emerald-400 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-white transition">Green</div>
+                        </label>
+                        <label class="cursor-pointer text-center">
+                            <input type="radio" name="color-theme" value="rose" class="sr-only peer">
+                            <div class="py-2 rounded-xl bg-rose-950 border border-rose-800/40 text-xs font-bold text-rose-400 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-white transition">Rose</div>
+                        </label>
+                        <label class="cursor-pointer text-center">
+                            <input type="radio" name="color-theme" value="amber" class="sr-only peer">
+                            <div class="py-2 rounded-xl bg-amber-950 border border-amber-800/40 text-xs font-bold text-amber-400 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-white transition">Amber</div>
+                        </label>
+                        <label class="cursor-pointer text-center">
+                            <input type="radio" name="color-theme" value="cyan" class="sr-only peer">
+                            <div class="py-2 rounded-xl bg-cyan-950 border border-cyan-800/40 text-xs font-bold text-cyan-400 peer-checked:bg-cyan-600 peer-checked:text-white peer-checked:border-white transition">Cyan</div>
+                        </label>
+                        <label class="cursor-pointer text-center">
+                            <input type="radio" name="color-theme" value="violet" class="sr-only peer">
+                            <div class="py-2 rounded-xl bg-violet-950 border border-violet-800/40 text-xs font-bold text-violet-400 peer-checked:bg-violet-600 peer-checked:text-white peer-checked:border-white transition">Purple</div>
+                        </label>
+                        <label class="cursor-pointer text-center">
+                            <input type="radio" name="color-theme" value="yellow" class="sr-only peer">
+                            <div class="py-2 rounded-xl bg-yellow-950 border border-yellow-800/40 text-xs font-bold text-yellow-400 peer-checked:bg-yellow-500 peer-checked:text-slate-950 peer-checked:border-white transition">Yellow</div>
+                        </label>
+                        <label class="cursor-pointer text-center">
+                            <input type="radio" name="color-theme" value="pink" class="sr-only peer">
+                            <div class="py-2 rounded-xl bg-pink-950 border border-pink-800/40 text-xs font-bold text-pink-400 peer-checked:bg-pink-600 peer-checked:text-white peer-checked:border-white transition">Pink</div>
+                        </label>
+                        <label class="cursor-pointer text-center">
+                            <input type="radio" name="color-theme" value="ivory" class="sr-only peer">
+                            <div class="py-2 rounded-xl bg-stone-900 border border-stone-800/40 text-xs font-bold text-stone-300 peer-checked:bg-stone-200 peer-checked:text-slate-950 peer-checked:border-white transition">Ivory</div>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="registerPlayer()" class="w-full bg-blue-600 hover:bg-blue-500 py-3 px-4 rounded-xl font-bold transition shadow-lg">
+                    Join Room
                 </button>
             </div>
         </div>
 
         <!-- ================= PLAYER ACTIVE VIEW ================= -->
         <div id="view-player" class="hidden max-w-xl w-full text-center space-y-8">
-            <div class="bg-slate-900/50 border border-slate-800 p-4 rounded-2xl inline-block">
-                <span class="text-slate-400">Playing as:</span>
-                <span id="player-display-name" class="font-bold text-indigo-400 ml-1"></span>
+            <div class="flex justify-between items-center max-w-xs mx-auto">
+                <button onclick="leavePlayerSession()" class="text-xs text-slate-500 hover:text-red-400 transition">← Leave Station</button>
+                <div class="bg-slate-900 border border-slate-800 p-2 px-4 rounded-xl inline-block">
+                    <span class="text-slate-400 text-xs">Playing as:</span>
+                    <span id="player-display-name" class="font-bold text-xs ml-1"></span>
+                </div>
             </div>
 
             <!-- Giant Buzzer Button -->
-            <button id="buzzer-btn" onclick="pressBuzzer()" class="w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full bg-red-600 border-[12px] border-red-800 flex items-center justify-center shadow-2xl active:scale-95 transition-all focus:outline-none select-none">
-                <span id="buzzer-btn-text" class="text-2xl md:text-3xl font-extrabold tracking-wider select-none">PRESS TO BUZZ</span>
+            <button id="buzzer-btn" onclick="pressBuzzer()" class="w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full border-[12px] flex items-center justify-center shadow-2xl active:scale-95 transition-all focus:outline-none select-none">
+                <span id="buzzer-btn-text" class="text-2xl md:text-3xl font-extrabold tracking-wider select-none">TAP TO BUZZ</span>
             </button>
 
             <div id="player-status-banner" class="text-lg font-semibold text-slate-400">
-                Buzzer is ready! Wait for host to ask.
+                Waiting for host...
             </div>
         </div>
 
         <!-- ================= HOST VIEW ================= -->
         <div id="view-host" class="hidden w-full max-w-4xl space-y-6">
+            <div class="flex justify-between items-center">
+                <button onclick="navigateTo('')" class="text-xs text-slate-400 hover:text-white transition">← Exit to Menu</button>
+                <span class="text-xs tracking-wider text-blue-400 uppercase font-bold">Host Management Station</span>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 
                 <!-- Buzzer Control Card -->
                 <div class="md:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-6">
-                    <div>
-                        <h3 class="font-bold text-slate-400 uppercase text-xs tracking-wider mb-2">Buzzer Status</h3>
-                        <div id="host-buzzer-status" class="py-4 px-3 bg-slate-950 rounded-xl border border-slate-800 text-center font-bold text-lg">
-                            ACTIVE
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="font-bold text-slate-400 uppercase text-xs tracking-wider mb-2">Buzzer Status</h3>
+                            <div id="host-buzzer-status" class="py-4 px-3 bg-slate-950 rounded-xl border border-slate-800 text-center font-bold text-lg">
+                                ACTIVE
+                            </div>
+                        </div>
+
+                        <!-- Answer Evaluator Panel -->
+                        <div id="host-evaluation-panel" class="hidden border-t border-slate-800 pt-4 space-y-3">
+                            <h4 class="font-bold text-slate-400 text-xs uppercase tracking-wider">Evaluate Answer</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="evaluateAnswer('correct')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl transition text-sm flex items-center justify-center space-x-1">
+                                    <span>✅ Correct</span>
+                                </button>
+                                <button onclick="evaluateAnswer('incorrect')" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-3 rounded-xl transition text-sm flex items-center justify-center space-x-1">
+                                    <span>❌ Incorrect</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                     
-                    <button onclick="resetBuzzer()" class="w-full bg-red-600 hover:bg-red-500 py-4 px-4 rounded-xl font-bold transition shadow-lg text-lg">
-                        RESET BUZZER (Space)
-                    </button>
+                    <div class="space-y-3">
+                        <button onclick="resetBuzzer()" class="w-full bg-blue-600 hover:bg-blue-500 py-4 px-4 rounded-xl font-bold transition shadow-lg text-lg">
+                            RESET BUZZER (Space)
+                        </button>
+                        <button onclick="resetEntireGame()" class="w-full bg-red-950/60 hover:bg-red-900/60 text-red-400 border border-red-800/50 py-3 px-4 rounded-xl font-bold text-xs transition">
+                            ⚠️ RESET ENTIRE GAME
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Host Scoreboard & Management Card -->
                 <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                    <h3 class="font-bold text-slate-400 uppercase text-xs tracking-wider">Contestant List & Scores</h3>
+                    <h3 class="font-bold text-slate-400 uppercase text-xs tracking-wider">Players</h3>
                     <div id="host-players-list" class="space-y-3">
                         <!-- Populated dynamically -->
                     </div>
@@ -104,10 +177,9 @@
         </div>
 
         <!-- ================= STREAM OVERLAY VIEW ================= -->
-        <div id="view-overlay" class="hidden w-full max-w-5xl">
-            <!-- Audio trigger helper (browsers require user interaction sometimes before playing audio) -->
-            <div id="overlay-audio-hint" class="absolute top-4 left-4 bg-slate-900/90 border border-slate-800 p-3 rounded-lg flex items-center space-x-3 text-xs z-50">
-                <span class="text-amber-400">⚠️ Click anywhere on this screen once to enable the buzzer sound.</span>
+        <div id="view-overlay" class="hidden w-full max-w-5xl relative">
+            <div id="overlay-audio-hint" class="absolute -top-12 left-4 bg-slate-900/90 border border-slate-800 p-3 rounded-lg flex items-center space-x-3 text-xs z-50">
+                <span class="text-amber-400">⚠️ Click anywhere on this screen once to enable audio.</span>
             </div>
             
             <div id="overlay-scoreboard" class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
@@ -117,9 +189,9 @@
 
     </main>
 
-    <!-- Footer / Branding -->
+    <!-- Footer -->
     <footer id="footer" class="text-center p-4 border-t border-slate-900 text-slate-600 text-xs">
-        Stream Game Show Buzzer • Clean Broadcast Theme
+        Stream Game Show Hub
     </footer>
 
     <!-- Socket.IO Client -->
@@ -127,95 +199,353 @@
     <script>
         const socket = io();
         let currentRole = null;
-        let myId = null;
+        let myPlayerId = localStorage.getItem('gameshow_player_id') || "";
+        let mySelectedColor = localStorage.getItem('gameshow_color') || "blue";
         let state = {};
 
-        // Web Audio API Ding Bell Sound Generator
-        function playBellSound() {
-            try {
+        // Color Maps
+        const colorMap = {
+            blue: {
+                text: 'text-blue-400',
+                border: 'border-blue-500/30',
+                bg: 'bg-blue-950/40',
+                activeBg: 'bg-blue-600',
+                activeBorder: 'border-blue-500',
+                activeGlow: 'shadow-[0_0_25px_rgba(59,130,246,0.6)]',
+                button: 'bg-blue-600 border-blue-800 hover:bg-blue-500 hover:border-blue-700'
+            },
+            emerald: {
+                text: 'text-emerald-400',
+                border: 'border-emerald-500/30',
+                bg: 'bg-emerald-950/40',
+                activeBg: 'bg-emerald-600',
+                activeBorder: 'border-emerald-500',
+                activeGlow: 'shadow-[0_0_25px_rgba(16,185,129,0.6)]',
+                button: 'bg-emerald-600 border-emerald-800 hover:bg-emerald-500 hover:border-emerald-700'
+            },
+            rose: {
+                text: 'text-rose-400',
+                border: 'border-rose-500/30',
+                bg: 'bg-rose-950/40',
+                activeBg: 'bg-rose-600',
+                activeBorder: 'border-rose-500',
+                activeGlow: 'shadow-[0_0_25px_rgba(244,63,94,0.6)]',
+                button: 'bg-rose-600 border-rose-800 hover:bg-rose-500 hover:border-rose-700'
+            },
+            amber: {
+                text: 'text-amber-400',
+                border: 'border-amber-500/30',
+                bg: 'bg-amber-950/40',
+                activeBg: 'bg-amber-600',
+                activeBorder: 'border-amber-500',
+                activeGlow: 'shadow-[0_0_25px_rgba(245,158,11,0.6)]',
+                button: 'bg-amber-600 border-amber-800 hover:bg-amber-500 hover:border-amber-700'
+            },
+            cyan: {
+                text: 'text-cyan-400',
+                border: 'border-cyan-500/30',
+                bg: 'bg-cyan-950/40',
+                activeBg: 'bg-cyan-600',
+                activeBorder: 'border-cyan-500',
+                activeGlow: 'shadow-[0_0_25px_rgba(6,182,212,0.6)]',
+                button: 'bg-cyan-600 border-cyan-800 hover:bg-cyan-500 hover:border-cyan-700'
+            },
+            violet: {
+                text: 'text-violet-400',
+                border: 'border-violet-500/30',
+                bg: 'bg-violet-950/40',
+                activeBg: 'bg-violet-600',
+                activeBorder: 'border-violet-500',
+                activeGlow: 'shadow-[0_0_25px_rgba(139,92,246,0.6)]',
+                button: 'bg-violet-600 border-violet-800 hover:bg-violet-500 hover:border-violet-700'
+            },
+            yellow: {
+                text: 'text-yellow-400',
+                border: 'border-yellow-500/30',
+                bg: 'bg-yellow-950/40',
+                activeBg: 'bg-yellow-500 text-slate-950',
+                activeBorder: 'border-yellow-500',
+                activeGlow: 'shadow-[0_0_25px_rgba(234,179,8,0.6)]',
+                button: 'bg-yellow-500 border-yellow-700 hover:bg-yellow-400 text-slate-950'
+            },
+            pink: {
+                text: 'text-pink-400',
+                border: 'border-pink-500/30',
+                bg: 'bg-pink-950/40',
+                activeBg: 'bg-pink-600',
+                activeBorder: 'border-pink-500',
+                activeGlow: 'shadow-[0_0_25px_rgba(236,72,153,0.6)]',
+                button: 'bg-pink-600 border-pink-800 hover:bg-pink-500 hover:border-pink-700'
+            },
+            ivory: {
+                text: 'text-stone-300',
+                border: 'border-stone-400/30',
+                bg: 'bg-stone-900/40',
+                activeBg: 'bg-stone-200 text-slate-950',
+                activeBorder: 'border-stone-400',
+                activeGlow: 'shadow-[0_0_25px_rgba(231,229,228,0.6)]',
+                button: 'bg-stone-300 border-stone-500 hover:bg-stone-200 hover:border-stone-450 text-slate-950'
+            }
+        };
+
+        // Shared Audio Controller to prevent overlapping audio
+        let audioCtx = null;
+        let activeOscillators = [];
+
+        function getAudioContext() {
+            if (!audioCtx) {
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
-                const audioCtx = new AudioContext();
-                const now = audioCtx.currentTime;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
 
-                // Fundemental Tone
-                const osc1 = audioCtx.createOscillator();
-                const gain1 = audioCtx.createGain();
-                osc1.type = 'sine';
-                osc1.frequency.setValueAtTime(587.33, now); // D5 Note
-                gain1.gain.setValueAtTime(0.3, now);
-                gain1.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        function stopActiveOscillators() {
+            activeOscillators.forEach(osc => {
+                try { osc.stop(); } catch (e) {}
+            });
+            activeOscillators = [];
+        }
 
-                // Bright Harmonious Overtone
-                const osc2 = audioCtx.createOscillator();
-                const gain2 = audioCtx.createGain();
+        // 1. Buzz In Sound (Warm retro-arcade bell)
+        function playCozyRetroAlert() {
+            try {
+                const ctx = getAudioContext();
+                stopActiveOscillators();
+                const now = ctx.currentTime;
+
+                const osc1 = ctx.createOscillator();
+                const gain1 = ctx.createGain();
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(392, now); // G4
+                osc1.frequency.exponentialRampToValueAtTime(196, now + 0.4);
+                gain1.gain.setValueAtTime(0.2, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
                 osc2.type = 'sine';
-                osc2.frequency.setValueAtTime(880, now); // A5 Note
-                gain2.gain.setValueAtTime(0.15, now);
-                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+                osc2.frequency.setValueAtTime(783.99, now); // G5
+                gain2.gain.setValueAtTime(0.12, now);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
 
                 osc1.connect(gain1);
-                gain1.connect(audioCtx.destination);
+                gain1.connect(ctx.destination);
                 osc2.connect(gain2);
-                gain2.connect(audioCtx.destination);
+                gain2.connect(ctx.destination);
 
                 osc1.start(now);
                 osc2.start(now);
-                osc1.stop(now + 1.2);
-                osc2.stop(now + 0.8);
+                osc1.stop(now + 0.4);
+                osc2.stop(now + 0.6);
+
+                activeOscillators.push(osc1, osc2);
             } catch (err) {
-                console.warn('Audio Context interaction required first: ', err);
+                console.warn('Audio Context error:', err);
             }
         }
 
-        // View Router
-        function switchRole(role) {
-            currentRole = role;
+        // 2. Correct Answer Sound (Cheerful ascending chime arpeggio)
+        function playCorrectChime() {
+            try {
+                const ctx = getAudioContext();
+                stopActiveOscillators();
+                const now = ctx.currentTime;
+
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 -> E5 -> G5 -> C6
+                notes.forEach((freq, index) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + (index * 0.08));
+                    
+                    gain.gain.setValueAtTime(0.12, now + (index * 0.08));
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + (index * 0.08) + 0.3);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start(now + (index * 0.08));
+                    osc.stop(now + (index * 0.08) + 0.3);
+                    activeOscillators.push(osc);
+                });
+            } catch (err) {
+                console.warn('Audio play failed:', err);
+            }
+        }
+
+        // 3. Incorrect Answer Sound (Downward sliding warning buzz)
+        function playIncorrectBuzz() {
+            try {
+                const ctx = getAudioContext();
+                stopActiveOscillators();
+                const now = ctx.currentTime;
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(90, now + 0.5);
+
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+                // Add a lowpass filter to make it warmer and less harsh on ears
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(350, now);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.5);
+                activeOscillators.push(osc);
+            } catch (err) {
+                console.warn('Audio play failed:', err);
+            }
+        }
+
+        // Simple lightweight CSS Confetti generator for Stream Overlay
+        function triggerConfetti(cardElement) {
+            for (let i = 0; i < 24; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'absolute w-2.5 h-2.5 rounded-full pointer-events-none z-50';
+                
+                const colors = ['#10b981', '#3b82f6', '#ec4899', '#f59e0b', '#06b6d4', '#a855f7'];
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 40 + Math.random() * 90;
+                const dx = Math.cos(angle) * velocity;
+                const dy = Math.sin(angle) * velocity - 40; // Upward pull
+                
+                cardElement.appendChild(particle);
+                
+                particle.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${dx}px, ${dy}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 1200 + Math.random() * 400,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        // Handle Hash Navigation Routing (No auto-selection lock)
+        function handleRouting() {
+            const hash = window.location.hash;
+
+            // Hide all layers
             document.getElementById('view-selector').classList.add('hidden');
             document.getElementById('view-player-setup').classList.add('hidden');
             document.getElementById('view-player').classList.add('hidden');
             document.getElementById('view-host').classList.add('hidden');
             document.getElementById('view-overlay').classList.add('hidden');
 
-            if (role === 'host') {
+            // Restore standard non-overlay CSS styles
+            document.getElementById('nav-bar').classList.remove('hidden');
+            document.getElementById('footer').classList.remove('hidden');
+            document.getElementById('body-bg').className = 'bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between';
+
+            if (hash === '#host') {
+                currentRole = 'host';
                 document.getElementById('view-host').classList.remove('hidden');
-            } else if (role === 'player-setup') {
+            } else if (hash === '#player-setup') {
+                currentRole = 'player-setup';
                 document.getElementById('view-player-setup').classList.remove('hidden');
-            } else if (role === 'player') {
-                document.getElementById('view-player').classList.remove('hidden');
-            } else if (role === 'overlay') {
-                // Prepare OBS Transparent Chroma view
+            } else if (hash === '#player') {
+                currentRole = 'player';
+                if (myPlayerId) {
+                    document.getElementById('view-player').classList.remove('hidden');
+                    socket.emit('rejoin-player', { id: myPlayerId, color: mySelectedColor });
+                } else {
+                    navigateTo('#player-setup');
+                }
+            } else if (hash === '#overlay') {
+                currentRole = 'overlay';
                 document.getElementById('view-overlay').classList.remove('hidden');
                 document.getElementById('nav-bar').classList.add('hidden');
                 document.getElementById('footer').classList.add('hidden');
                 document.getElementById('body-bg').className = 'bg-transparent text-slate-100 min-h-screen flex flex-col justify-between';
-                
-                // Allow audio activation via click anywhere
-                document.body.addEventListener('click', () => {
-                    document.getElementById('overlay-audio-hint').classList.add('hidden');
-                }, { once: true });
+            } else {
+                currentRole = 'selector';
+                document.getElementById('view-selector').classList.remove('hidden');
             }
+            updateUI();
         }
 
-        // Contestant registration
+        function navigateTo(hash) {
+            window.location.hash = hash;
+        }
+
+        window.addEventListener('hashchange', handleRouting);
+        window.addEventListener('load', () => {
+            handleRouting();
+        });
+
+        // Create player record and register
         function registerPlayer() {
             const nameInput = document.getElementById('player-name-input').value.trim();
+            const colorInput = document.querySelector('input[name="color-theme"]:checked').value;
             if (nameInput) {
-                document.getElementById('player-display-name').innerText = nameInput;
-                socket.emit('join-player', nameInput);
-                switchRole('player');
+                myPlayerId = 'p_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('gameshow_player_id', myPlayerId);
+                
+                mySelectedColor = colorInput;
+                localStorage.setItem('gameshow_color', mySelectedColor);
+                
+                socket.emit('join-player', { id: myPlayerId, name: nameInput, color: mySelectedColor });
+                navigateTo('#player');
             }
         }
 
-        // Player actions
+        // Safely leave and clear cache
+        function leavePlayerSession() {
+            if (confirm("Leave this room? Your scores will be removed.")) {
+                if (myPlayerId) {
+                    socket.emit('host-remove-player', myPlayerId);
+                }
+                localStorage.removeItem('gameshow_player_id');
+                localStorage.removeItem('gameshow_color');
+                myPlayerId = "";
+                navigateTo('');
+            }
+        }
+
+        // Player trigger
         function pressBuzzer() {
             if (!state.buzzerLocked) {
-                socket.emit('buzz');
+                socket.emit('buzz', myPlayerId);
             }
         }
 
-        // Host actions
+        // Host Control Triggers
         function resetBuzzer() {
             socket.emit('host-reset');
+        }
+
+        function resetEntireGame() {
+            if (confirm("⚠️ Are you sure you want to completely RESET the game? This wipes all players, scores, and connection caches!")) {
+                socket.emit('host-reset-game');
+            }
+        }
+
+        function forceHighlight(playerId) {
+            socket.emit('host-force-buzz', playerId);
+        }
+
+        function evaluateAnswer(status) {
+            if (state.buzzedPlayer) {
+                socket.emit('host-evaluate-answer', { playerId: state.buzzedPlayer.id, status });
+            }
         }
 
         function adjustScore(playerId, amount) {
@@ -223,12 +553,12 @@
         }
 
         function removePlayer(playerId) {
-            if (confirm("Are you sure you want to remove this player?")) {
+            if (confirm("Remove this player from the registers?")) {
                 socket.emit('host-remove-player', playerId);
             }
         }
 
-        // Global Keyboard Shortcut for Host (Spacebar to reset buzzer)
+        // Reset buzzer shortcut
         window.addEventListener('keydown', (e) => {
             if (currentRole === 'host' && e.code === 'Space') {
                 e.preventDefault();
@@ -236,88 +566,178 @@
             }
         });
 
-        // Socket Listeners
-        socket.on('connect', () => {
-            myId = socket.id;
+        // Socket listeners
+        socket.on('registered', (id) => {
+            myPlayerId = id;
+            localStorage.setItem('gameshow_player_id', id);
         });
 
-        // Triggered the instant someone successfully buzzes in
-        socket.on('buzzed', (player) => {
-            playBellSound();
+        socket.on('rejoin-failed', () => {
+            localStorage.removeItem('gameshow_player_id');
+            navigateTo('#player-setup');
         });
 
-        // Updates entire UI state
+        // Trigger buzzer alert sound
+        socket.on('buzzed', () => {
+            playCozyRetroAlert();
+        });
+
+        // Trigger answer evaluation results on clients
+        socket.on('evaluation-result', ({ playerId, status, playerName }) => {
+            // Play corresponding tone
+            if (status === 'correct') {
+                playCorrectChime();
+            } else {
+                playIncorrectBuzz();
+            }
+
+            // Render animation layers exclusively on the Stream Overlay screen
+            if (currentRole === 'overlay') {
+                const card = document.getElementById(`overlay-card-${playerId}`);
+                if (card) {
+                    const oldIndicator = card.querySelector('.eval-indicator');
+                    if (oldIndicator) oldIndicator.remove();
+
+                    const indicator = document.createElement('div');
+                    indicator.className = `eval-indicator absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-slate-950/90 z-20 transition-all duration-300 transform scale-50 opacity-0`;
+                    
+                    if (status === 'correct') {
+                        indicator.innerHTML = `
+                            <div class="text-6xl mb-2 animate-bounce">✅</div>
+                            <div class="text-emerald-400 font-extrabold text-sm uppercase tracking-widest">CORRECT!</div>
+                        `;
+                        triggerConfetti(card);
+                    } else {
+                        indicator.innerHTML = `
+                            <div class="text-6xl mb-2 animate-pulse">❌</div>
+                            <div class="text-rose-400 font-extrabold text-sm uppercase tracking-widest">INCORRECT</div>
+                        `;
+                    }
+
+                    card.appendChild(indicator);
+                    
+                    setTimeout(() => {
+                        indicator.classList.remove('scale-50', 'opacity-0');
+                        indicator.classList.add('scale-100', 'opacity-100');
+                    }, 50);
+
+                    // Fade-out and dispose after 3 seconds
+                    setTimeout(() => {
+                        indicator.classList.remove('scale-100', 'opacity-100');
+                        indicator.classList.add('scale-50', 'opacity-0');
+                        setTimeout(() => indicator.remove(), 300);
+                    }, 3000);
+                }
+            }
+        });
+
+        // Global sweep wipe
+        socket.on('game-reset-all', () => {
+            localStorage.removeItem('gameshow_player_id');
+            localStorage.removeItem('gameshow_color');
+            myPlayerId = "";
+            navigateTo('');
+        });
+
         socket.on('state-update', (updatedState) => {
             state = updatedState;
             updateUI();
         });
 
+        // Draw interface layers dynamically
         function updateUI() {
             const activeBuzz = state.buzzedPlayer;
             const isLocked = state.buzzerLocked;
 
-            // Update Player Button Screen
-            if (currentRole === 'player') {
-                const btn = document.getElementById('buzzer-btn');
-                const btnText = document.getElementById('buzzer-btn-text');
-                const banner = document.getElementById('player-status-banner');
-
-                if (!isLocked) {
-                    btn.className = "w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full bg-indigo-600 border-[12px] border-indigo-800 flex items-center justify-center shadow-2xl active:scale-95 transition-all focus:outline-none select-none hover:bg-indigo-500 hover:border-indigo-700 cursor-pointer";
-                    btnText.innerText = "TAP TO BUZZ";
-                    banner.innerHTML = `<span class="text-emerald-400">● Ready!</span> Tap the button quickly when you know the answer.`;
-                } else if (activeBuzz && activeBuzz.id === myId) {
-                    btn.className = "w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full bg-emerald-500 border-[12px] border-emerald-700 flex items-center justify-center shadow-2xl transition-all focus:outline-none select-none glow-green scale-105";
-                    btnText.innerText = "YOU BUZZED!";
-                    banner.innerHTML = `<span class="text-emerald-400 font-bold">🔔 Your buzzer is locked in!</span> Answer the question.`;
+            // Toggle Host Evaluation Panel
+            if (currentRole === 'host') {
+                const evalPanel = document.getElementById('host-evaluation-panel');
+                if (isLocked && activeBuzz) {
+                    evalPanel.classList.remove('hidden');
                 } else {
-                    btn.className = "w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full bg-slate-800 border-[12px] border-slate-700 flex items-center justify-center shadow-2xl transition-all focus:outline-none select-none cursor-not-allowed opacity-50";
-                    btnText.innerText = "LOCKED OUT";
-                    banner.innerHTML = `<span class="text-red-400 font-bold">🚫 ${activeBuzz ? activeBuzz.name : 'Someone'}</span> buzzed first!`;
+                    evalPanel.classList.add('hidden');
                 }
             }
 
-            // Update Host Screen
+            // Player View
+            if (currentRole === 'player') {
+                const playerObj = state.players[myPlayerId];
+                if (playerObj) {
+                    document.getElementById('player-display-name').innerText = playerObj.name;
+                    mySelectedColor = playerObj.color;
+                }
+
+                const btn = document.getElementById('buzzer-btn');
+                const btnText = document.getElementById('buzzer-btn-text');
+                const banner = document.getElementById('player-status-banner');
+                const nameLabel = document.getElementById('player-display-name');
+
+                const theme = colorMap[mySelectedColor] || colorMap.blue;
+                nameLabel.className = `font-bold text-xs ml-1 ${theme.text}`;
+
+                if (!isLocked) {
+                    btn.className = `w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full border-[12px] flex items-center justify-center shadow-2xl active:scale-95 transition-all focus:outline-none select-none cursor-pointer ${theme.button}`;
+                    btnText.innerText = "TAP TO BUZZ";
+                    banner.innerHTML = `<span class="${theme.text} font-bold tracking-wider animate-pulse">● READY FOR SIGNALS</span>`;
+                } else if (activeBuzz && activeBuzz.id === myPlayerId) {
+                    btn.className = `w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full border-[12px] flex items-center justify-center shadow-2xl transition-all focus:outline-none select-none ${theme.activeBg} ${theme.activeBorder} ${theme.activeGlow} scale-105`;
+                    btnText.innerText = "ACTIVE";
+                    banner.innerHTML = `<span class="${theme.text} font-extrabold tracking-wider">🔔 TRANSMISSION SECURED</span>`;
+                } else {
+                    btn.className = "w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full bg-slate-900 border-[12px] border-slate-800 flex items-center justify-center shadow-2xl transition-all focus:outline-none select-none cursor-not-allowed opacity-40";
+                    btnText.innerText = "STANDBY";
+                    banner.innerHTML = `<span class="text-red-400 font-bold tracking-wider">🚫 LOCKED OUT BY ${activeBuzz ? activeBuzz.name.toUpperCase() : 'UNKNOWN'}</span>`;
+                }
+            }
+
+            // Host View
             if (currentRole === 'host') {
                 const statusBox = document.getElementById('host-buzzer-status');
                 if (!isLocked) {
-                    statusBox.innerText = "BUZZER ACTIVE (Ready to Press)";
-                    statusBox.className = "py-4 px-3 bg-emerald-950 text-emerald-400 rounded-xl border border-emerald-800 text-center font-bold text-lg";
+                    statusBox.innerText = "SYSTEM ACTIVE (Awaiting signal)";
+                    statusBox.className = "py-4 px-3 bg-slate-950 text-slate-400 rounded-xl border border-slate-800 text-center font-bold text-sm tracking-wider";
                 } else {
-                    statusBox.innerText = `🔔 ${activeBuzz ? activeBuzz.name.toUpperCase() : 'UNKNOWN'} BUZZED FIRST!`;
-                    statusBox.className = "py-4 px-3 bg-amber-500 text-slate-950 rounded-xl border border-amber-600 text-center font-extrabold text-lg glow-green";
+                    const buzzedUser = state.players[activeBuzz?.id];
+                    const bTheme = buzzedUser ? (colorMap[buzzedUser.color] || colorMap.blue) : colorMap.blue;
+                    statusBox.innerText = `🔔 BUZZ ACTIVE: ${activeBuzz ? activeBuzz.name.toUpperCase() : 'UNKNOWN'}`;
+                    statusBox.className = `py-4 px-3 text-center font-extrabold text-sm tracking-wider rounded-xl border ${bTheme.activeBg} ${bTheme.activeBorder} ${bTheme.activeGlow}`;
                 }
 
-                // Render players management table
                 const listContainer = document.getElementById('host-players-list');
                 listContainer.innerHTML = '';
                 
                 const playersArray = Object.entries(state.players);
                 if (playersArray.length === 0) {
-                    listContainer.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">Waiting for contestants to register...</p>`;
+                    listContainer.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">Awaiting contestants...</p>`;
                 } else {
                     playersArray.forEach(([id, player]) => {
                         const isThisPlayerBuzzed = activeBuzz && activeBuzz.id === id;
+                        const pTheme = colorMap[player.color] || colorMap.blue;
+
                         const row = document.createElement('div');
                         row.className = `flex flex-col md:flex-row md:items-center justify-between p-4 rounded-xl border transition ${
-                            isThisPlayerBuzzed ? 'bg-indigo-950/40 border-indigo-500/70 glow-green scale-[1.01]' : 'bg-slate-950 border-slate-800'
-                        }`;
+                            isThisPlayerBuzzed ? `border-2 ${pTheme.activeBorder} ${pTheme.bg} ${pTheme.activeGlow} scale-[1.01]` : 'bg-slate-950 border-slate-800'
+                        } ${!player.online ? 'opacity-50' : ''}`;
                         
                         row.innerHTML = `
                             <div class="flex items-center space-x-3">
-                                ${isThisPlayerBuzzed ? '<span class="text-lg">🔔</span>' : ''}
-                                <span class="font-bold text-lg ${isThisPlayerBuzzed ? 'text-indigo-400' : ''}">${player.name}</span>
+                                <span class="w-2.5 h-2.5 rounded-full ${player.online ? 'bg-emerald-500' : 'bg-slate-600'}"></span>
+                                <span class="font-bold text-base ${isThisPlayerBuzzed ? pTheme.text : ''}">${player.name}</span>
+                                <span class="text-xs text-slate-500">${player.online ? '' : '(offline)'}</span>
                             </div>
-                            <div class="flex items-center space-x-3 mt-3 md:mt-0">
-                                <span class="font-semibold text-slate-400 text-sm">Score:</span>
-                                <span class="font-extrabold text-xl w-12 text-center text-emerald-400">${player.score}</span>
-                                <div class="flex space-x-1">
-                                    <button onclick="adjustScore('${id}', 10)" class="bg-indigo-600/30 hover:bg-indigo-600/60 text-indigo-400 text-xs px-2 py-1.5 rounded font-bold transition">+10</button>
-                                    <button onclick="adjustScore('${id}', -10)" class="bg-indigo-600/30 hover:bg-indigo-600/60 text-indigo-400 text-xs px-2 py-1.5 rounded font-bold transition">-10</button>
-                                    <button onclick="adjustScore('${id}', 1)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2 py-1.5 rounded font-bold transition">+1</button>
-                                    <button onclick="adjustScore('${id}', -1)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2 py-1.5 rounded font-bold transition">-1</button>
+                            
+                            <div class="flex items-center space-x-4 mt-3 md:mt-0 flex-wrap gap-y-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-bold text-slate-100 text-lg w-10 text-center">${player.score}</span>
+                                    <div class="flex space-x-1">
+                                        <button onclick="adjustScore('${id}', 10)" class="bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 text-xs px-2 py-1.5 rounded-lg font-bold transition">+10</button>
+                                        <button onclick="adjustScore('${id}', -10)" class="bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 text-xs px-2 py-1.5 rounded-lg font-bold transition">-10</button>
+                                        <button onclick="adjustScore('${id}', 1)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2 py-1.5 rounded-lg font-bold transition">+1</button>
+                                        <button onclick="adjustScore('${id}', -1)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2 py-1.5 rounded-lg font-bold transition">-1</button>
+                                    </div>
+                                    <button onclick="forceHighlight('${id}')" class="bg-slate-800 border border-slate-700 hover:bg-slate-700 hover:border-slate-600 text-xs text-white px-3 py-1.5 rounded-lg font-bold transition ml-1">Highlight</button>
+                                    <button onclick="removePlayer('${id}')" class="text-red-500 hover:text-red-400 text-xs ml-2 border border-red-900/40 hover:border-red-500/40 px-2 py-1 rounded transition">Remove</button>
                                 </div>
-                                <button onclick="removePlayer('${id}')" class="text-red-500 hover:text-red-400 text-xs ml-4 border border-red-900/40 hover:border-red-500/40 px-2 py-1 rounded transition">Kick</button>
                             </div>
                         `;
                         listContainer.appendChild(row);
@@ -325,7 +745,7 @@
                 }
             }
 
-            // Update Stream Overlay Scoreboard View
+            // Stream Overlay (Clean Slate Theme)
             if (currentRole === 'overlay') {
                 const overlayScoreboard = document.getElementById('overlay-scoreboard');
                 overlayScoreboard.innerHTML = '';
@@ -333,34 +753,35 @@
                 const playersArray = Object.entries(state.players);
                 if (playersArray.length === 0) {
                     overlayScoreboard.innerHTML = `
-                        <div class="col-span-full py-8 text-center text-slate-500 text-lg font-bold bg-slate-900/40 border border-slate-800 rounded-2xl w-full">
-                            Waiting for players...
+                        <div class="col-span-full py-8 text-center text-slate-500 text-lg font-bold bg-slate-950/40 border border-slate-800 rounded-2xl w-full">
+                            Waiting for contestants...
                         </div>
                     `;
                 } else {
                     playersArray.forEach(([id, player]) => {
                         const isThisPlayerBuzzed = activeBuzz && activeBuzz.id === id;
+                        const pTheme = colorMap[player.color] || colorMap.blue;
                         const card = document.createElement('div');
+                        card.id = `overlay-card-${id}`;
                         
-                        // Active glowing overlay designs
-                        card.className = `p-6 rounded-2xl border transition-all duration-300 flex flex-col items-center justify-between ${
+                        card.className = `p-6 rounded-2xl border transition-all duration-300 flex flex-col items-center justify-between backdrop-blur-md relative ${
                             isThisPlayerBuzzed 
-                            ? 'bg-slate-900 border-emerald-500 glow-green scale-105 transform translate-y-[-8px]' 
-                            : 'bg-slate-950/85 border-slate-800'
+                            ? `${pTheme.bg} border-2 ${pTheme.activeBorder} ${pTheme.activeGlow} scale-105 transform translate-y-[-8px]` 
+                            : 'bg-slate-950/80 border-slate-800'
                         }`;
 
                         card.innerHTML = `
                             <div class="text-center w-full">
-                                <div class="text-xs uppercase tracking-wider font-extrabold mb-1 ${isThisPlayerBuzzed ? 'text-emerald-400' : 'text-slate-400'}">
-                                    ${isThisPlayerBuzzed ? '🔔 ACTIVE BUZZ' : 'CONTESTANT'}
+                                <div class="text-xs uppercase tracking-widest font-extrabold mb-1.5 ${isThisPlayerBuzzed ? pTheme.text + ' animate-pulse' : 'text-slate-400'}">
+                                    ${isThisPlayerBuzzed ? '🔔 BUZZ IN!' : 'CONTESTANT'}
                                 </div>
-                                <div class="text-2xl font-black tracking-wide truncate ${isThisPlayerBuzzed ? 'text-emerald-300' : 'text-slate-100'}">
+                                <div class="text-2xl font-black truncate text-slate-100">
                                     ${player.name}
                                 </div>
                             </div>
                             <div class="mt-4 text-center">
-                                <span class="text-5xl font-black text-indigo-400 block">${player.score}</span>
-                                <span class="text-xs text-slate-500 uppercase font-semibold">Points</span>
+                                <span class="text-6xl font-black block ${isThisPlayerBuzzed ? pTheme.text : 'text-slate-300'}">${player.score}</span>
+                                <span class="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Points</span>
                             </div>
                         `;
                         overlayScoreboard.appendChild(card);
