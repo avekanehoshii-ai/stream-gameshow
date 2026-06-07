@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Game Show Buzzer</title>
+    <!-- Tailwind CSS for clean styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Clean font for stream aesthetics -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glow-green { box-shadow: 0 0 25px rgba(16, 185, 129, 0.8); }
+        .glow-red { box-shadow: 0 0 25px rgba(239, 68, 68, 0.8); }
+    </style>
+</head>
+<body id="body-bg" class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Bar (Hidden on Stream Overlay) -->
+    <header id="nav-bar" class="border-b border-slate-800 p-4 flex justify-between items-center bg-slate-900/50 backdrop-blur">
+        <h1 class="font-bold text-lg tracking-wider text-indigo-400">⚡ STREAM SHOW CONTROLLER</h1>
+        <span id="connection-status" class="text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full font-semibold">Connected</span>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-6">
+        
+        <!-- ================= ROLE SELECTOR VIEW ================= -->
+        <div id="view-selector" class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 space-y-6 shadow-2xl">
+            <div class="text-center">
+                <h2 class="text-2xl font-extrabold">Welcome to the Show</h2>
+                <p class="text-sm text-slate-400 mt-2">Please select your role below to begin.</p>
+            </div>
+            <div class="space-y-3">
+                <button onclick="switchRole('host')" class="w-full bg-indigo-600 hover:bg-indigo-500 py-3 px-4 rounded-xl font-bold transition">
+                    Join as Host
+                </button>
+                <button onclick="switchRole('player-setup')" class="w-full bg-slate-800 hover:bg-slate-700 py-3 px-4 rounded-xl font-bold transition border border-slate-700">
+                    Join as Player
+                </button>
+                <button onclick="switchRole('overlay')" class="w-full bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 py-3 px-4 rounded-xl font-bold transition border border-emerald-500/30">
+                    Open Stream Overlay
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= PLAYER SETUP VIEW ================= -->
+        <div id="view-player-setup" class="hidden max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 space-y-6 shadow-2xl">
+            <h2 class="text-2xl font-extrabold text-center">Contestant Registration</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Display Name</label>
+                    <input type="text" id="player-name-input" placeholder="e.g. John Doe" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 transition text-slate-100">
+                </div>
+                <button onclick="registerPlayer()" class="w-full bg-indigo-600 hover:bg-indigo-500 py-3 px-4 rounded-xl font-bold transition">
+                    Join Game Room
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= PLAYER ACTIVE VIEW ================= -->
+        <div id="view-player" class="hidden max-w-xl w-full text-center space-y-8">
+            <div class="bg-slate-900/50 border border-slate-800 p-4 rounded-2xl inline-block">
+                <span class="text-slate-400">Playing as:</span>
+                <span id="player-display-name" class="font-bold text-indigo-400 ml-1"></span>
+            </div>
+
+            <!-- Giant Buzzer Button -->
+            <button id="buzzer-btn" onclick="pressBuzzer()" class="w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full bg-red-600 border-[12px] border-red-800 flex items-center justify-center shadow-2xl active:scale-95 transition-all focus:outline-none select-none">
+                <span id="buzzer-btn-text" class="text-2xl md:text-3xl font-extrabold tracking-wider select-none">PRESS TO BUZZ</span>
+            </button>
+
+            <div id="player-status-banner" class="text-lg font-semibold text-slate-400">
+                Buzzer is ready! Wait for host to ask.
+            </div>
+        </div>
+
+        <!-- ================= HOST VIEW ================= -->
+        <div id="view-host" class="hidden w-full max-w-4xl space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Buzzer Control Card -->
+                <div class="md:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-6">
+                    <div>
+                        <h3 class="font-bold text-slate-400 uppercase text-xs tracking-wider mb-2">Buzzer Status</h3>
+                        <div id="host-buzzer-status" class="py-4 px-3 bg-slate-950 rounded-xl border border-slate-800 text-center font-bold text-lg">
+                            ACTIVE
+                        </div>
+                    </div>
+                    
+                    <button onclick="resetBuzzer()" class="w-full bg-red-600 hover:bg-red-500 py-4 px-4 rounded-xl font-bold transition shadow-lg text-lg">
+                        RESET BUZZER (Space)
+                    </button>
+                </div>
+
+                <!-- Host Scoreboard & Management Card -->
+                <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <h3 class="font-bold text-slate-400 uppercase text-xs tracking-wider">Contestant List & Scores</h3>
+                    <div id="host-players-list" class="space-y-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= STREAM OVERLAY VIEW ================= -->
+        <div id="view-overlay" class="hidden w-full max-w-5xl">
+            <!-- Audio trigger helper (browsers require user interaction sometimes before playing audio) -->
+            <div id="overlay-audio-hint" class="absolute top-4 left-4 bg-slate-900/90 border border-slate-800 p-3 rounded-lg flex items-center space-x-3 text-xs z-50">
+                <span class="text-amber-400">⚠️ Click anywhere on this screen once to enable the buzzer sound.</span>
+            </div>
+            
+            <div id="overlay-scoreboard" class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <!-- Scorecards loaded dynamically -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer / Branding -->
+    <footer id="footer" class="text-center p-4 border-t border-slate-900 text-slate-600 text-xs">
+        Stream Game Show Buzzer • Clean Broadcast Theme
+    </footer>
+
+    <!-- Socket.IO Client -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let currentRole = null;
+        let myId = null;
+        let state = {};
+
+        // Web Audio API Ding Bell Sound Generator
+        function playBellSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const audioCtx = new AudioContext();
+                const now = audioCtx.currentTime;
+
+                // Fundemental Tone
+                const osc1 = audioCtx.createOscillator();
+                const gain1 = audioCtx.createGain();
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(587.33, now); // D5 Note
+                gain1.gain.setValueAtTime(0.3, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+                // Bright Harmonious Overtone
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(880, now); // A5 Note
+                gain2.gain.setValueAtTime(0.15, now);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+                osc1.connect(gain1);
+                gain1.connect(audioCtx.destination);
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 1.2);
+                osc2.stop(now + 0.8);
+            } catch (err) {
+                console.warn('Audio Context interaction required first: ', err);
+            }
+        }
+
+        // View Router
+        function switchRole(role) {
+            currentRole = role;
+            document.getElementById('view-selector').classList.add('hidden');
+            document.getElementById('view-player-setup').classList.add('hidden');
+            document.getElementById('view-player').classList.add('hidden');
+            document.getElementById('view-host').classList.add('hidden');
+            document.getElementById('view-overlay').classList.add('hidden');
+
+            if (role === 'host') {
+                document.getElementById('view-host').classList.remove('hidden');
+            } else if (role === 'player-setup') {
+                document.getElementById('view-player-setup').classList.remove('hidden');
+            } else if (role === 'player') {
+                document.getElementById('view-player').classList.remove('hidden');
+            } else if (role === 'overlay') {
+                // Prepare OBS Transparent Chroma view
+                document.getElementById('view-overlay').classList.remove('hidden');
+                document.getElementById('nav-bar').classList.add('hidden');
+                document.getElementById('footer').classList.add('hidden');
+                document.getElementById('body-bg').className = 'bg-transparent text-slate-100 min-h-screen flex flex-col justify-between';
+                
+                // Allow audio activation via click anywhere
+                document.body.addEventListener('click', () => {
+                    document.getElementById('overlay-audio-hint').classList.add('hidden');
+                }, { once: true });
+            }
+        }
+
+        // Contestant registration
+        function registerPlayer() {
+            const nameInput = document.getElementById('player-name-input').value.trim();
+            if (nameInput) {
+                document.getElementById('player-display-name').innerText = nameInput;
+                socket.emit('join-player', nameInput);
+                switchRole('player');
+            }
+        }
+
+        // Player actions
+        function pressBuzzer() {
+            if (!state.buzzerLocked) {
+                socket.emit('buzz');
+            }
+        }
+
+        // Host actions
+        function resetBuzzer() {
+            socket.emit('host-reset');
+        }
+
+        function adjustScore(playerId, amount) {
+            socket.emit('host-adjust-score', { playerId, amount });
+        }
+
+        function removePlayer(playerId) {
+            if (confirm("Are you sure you want to remove this player?")) {
+                socket.emit('host-remove-player', playerId);
+            }
+        }
+
+        // Global Keyboard Shortcut for Host (Spacebar to reset buzzer)
+        window.addEventListener('keydown', (e) => {
+            if (currentRole === 'host' && e.code === 'Space') {
+                e.preventDefault();
+                resetBuzzer();
+            }
+        });
+
+        // Socket Listeners
+        socket.on('connect', () => {
+            myId = socket.id;
+        });
+
+        // Triggered the instant someone successfully buzzes in
+        socket.on('buzzed', (player) => {
+            playBellSound();
+        });
+
+        // Updates entire UI state
+        socket.on('state-update', (updatedState) => {
+            state = updatedState;
+            updateUI();
+        });
+
+        function updateUI() {
+            const activeBuzz = state.buzzedPlayer;
+            const isLocked = state.buzzerLocked;
+
+            // Update Player Button Screen
+            if (currentRole === 'player') {
+                const btn = document.getElementById('buzzer-btn');
+                const btnText = document.getElementById('buzzer-btn-text');
+                const banner = document.getElementById('player-status-banner');
+
+                if (!isLocked) {
+                    btn.className = "w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full bg-indigo-600 border-[12px] border-indigo-800 flex items-center justify-center shadow-2xl active:scale-95 transition-all focus:outline-none select-none hover:bg-indigo-500 hover:border-indigo-700 cursor-pointer";
+                    btnText.innerText = "TAP TO BUZZ";
+                    banner.innerHTML = `<span class="text-emerald-400">● Ready!</span> Tap the button quickly when you know the answer.`;
+                } else if (activeBuzz && activeBuzz.id === myId) {
+                    btn.className = "w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full bg-emerald-500 border-[12px] border-emerald-700 flex items-center justify-center shadow-2xl transition-all focus:outline-none select-none glow-green scale-105";
+                    btnText.innerText = "YOU BUZZED!";
+                    banner.innerHTML = `<span class="text-emerald-400 font-bold">🔔 Your buzzer is locked in!</span> Answer the question.`;
+                } else {
+                    btn.className = "w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full bg-slate-800 border-[12px] border-slate-700 flex items-center justify-center shadow-2xl transition-all focus:outline-none select-none cursor-not-allowed opacity-50";
+                    btnText.innerText = "LOCKED OUT";
+                    banner.innerHTML = `<span class="text-red-400 font-bold">🚫 ${activeBuzz ? activeBuzz.name : 'Someone'}</span> buzzed first!`;
+                }
+            }
+
+            // Update Host Screen
+            if (currentRole === 'host') {
+                const statusBox = document.getElementById('host-buzzer-status');
+                if (!isLocked) {
+                    statusBox.innerText = "BUZZER ACTIVE (Ready to Press)";
+                    statusBox.className = "py-4 px-3 bg-emerald-950 text-emerald-400 rounded-xl border border-emerald-800 text-center font-bold text-lg";
+                } else {
+                    statusBox.innerText = `🔔 ${activeBuzz ? activeBuzz.name.toUpperCase() : 'UNKNOWN'} BUZZED FIRST!`;
+                    statusBox.className = "py-4 px-3 bg-amber-500 text-slate-950 rounded-xl border border-amber-600 text-center font-extrabold text-lg glow-green";
+                }
+
+                // Render players management table
+                const listContainer = document.getElementById('host-players-list');
+                listContainer.innerHTML = '';
+                
+                const playersArray = Object.entries(state.players);
+                if (playersArray.length === 0) {
+                    listContainer.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">Waiting for contestants to register...</p>`;
+                } else {
+                    playersArray.forEach(([id, player]) => {
+                        const isThisPlayerBuzzed = activeBuzz && activeBuzz.id === id;
+                        const row = document.createElement('div');
+                        row.className = `flex flex-col md:flex-row md:items-center justify-between p-4 rounded-xl border transition ${
+                            isThisPlayerBuzzed ? 'bg-indigo-950/40 border-indigo-500/70 glow-green scale-[1.01]' : 'bg-slate-950 border-slate-800'
+                        }`;
+                        
+                        row.innerHTML = `
+                            <div class="flex items-center space-x-3">
+                                ${isThisPlayerBuzzed ? '<span class="text-lg">🔔</span>' : ''}
+                                <span class="font-bold text-lg ${isThisPlayerBuzzed ? 'text-indigo-400' : ''}">${player.name}</span>
+                            </div>
+                            <div class="flex items-center space-x-3 mt-3 md:mt-0">
+                                <span class="font-semibold text-slate-400 text-sm">Score:</span>
+                                <span class="font-extrabold text-xl w-12 text-center text-emerald-400">${player.score}</span>
+                                <div class="flex space-x-1">
+                                    <button onclick="adjustScore('${id}', 10)" class="bg-indigo-600/30 hover:bg-indigo-600/60 text-indigo-400 text-xs px-2 py-1.5 rounded font-bold transition">+10</button>
+                                    <button onclick="adjustScore('${id}', -10)" class="bg-indigo-600/30 hover:bg-indigo-600/60 text-indigo-400 text-xs px-2 py-1.5 rounded font-bold transition">-10</button>
+                                    <button onclick="adjustScore('${id}', 1)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2 py-1.5 rounded font-bold transition">+1</button>
+                                    <button onclick="adjustScore('${id}', -1)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2 py-1.5 rounded font-bold transition">-1</button>
+                                </div>
+                                <button onclick="removePlayer('${id}')" class="text-red-500 hover:text-red-400 text-xs ml-4 border border-red-900/40 hover:border-red-500/40 px-2 py-1 rounded transition">Kick</button>
+                            </div>
+                        `;
+                        listContainer.appendChild(row);
+                    });
+                }
+            }
+
+            // Update Stream Overlay Scoreboard View
+            if (currentRole === 'overlay') {
+                const overlayScoreboard = document.getElementById('overlay-scoreboard');
+                overlayScoreboard.innerHTML = '';
+
+                const playersArray = Object.entries(state.players);
+                if (playersArray.length === 0) {
+                    overlayScoreboard.innerHTML = `
+                        <div class="col-span-full py-8 text-center text-slate-500 text-lg font-bold bg-slate-900/40 border border-slate-800 rounded-2xl w-full">
+                            Waiting for players...
+                        </div>
+                    `;
+                } else {
+                    playersArray.forEach(([id, player]) => {
+                        const isThisPlayerBuzzed = activeBuzz && activeBuzz.id === id;
+                        const card = document.createElement('div');
+                        
+                        // Active glowing overlay designs
+                        card.className = `p-6 rounded-2xl border transition-all duration-300 flex flex-col items-center justify-between ${
+                            isThisPlayerBuzzed 
+                            ? 'bg-slate-900 border-emerald-500 glow-green scale-105 transform translate-y-[-8px]' 
+                            : 'bg-slate-950/85 border-slate-800'
+                        }`;
+
+                        card.innerHTML = `
+                            <div class="text-center w-full">
+                                <div class="text-xs uppercase tracking-wider font-extrabold mb-1 ${isThisPlayerBuzzed ? 'text-emerald-400' : 'text-slate-400'}">
+                                    ${isThisPlayerBuzzed ? '🔔 ACTIVE BUZZ' : 'CONTESTANT'}
+                                </div>
+                                <div class="text-2xl font-black tracking-wide truncate ${isThisPlayerBuzzed ? 'text-emerald-300' : 'text-slate-100'}">
+                                    ${player.name}
+                                </div>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <span class="text-5xl font-black text-indigo-400 block">${player.score}</span>
+                                <span class="text-xs text-slate-500 uppercase font-semibold">Points</span>
+                            </div>
+                        `;
+                        overlayScoreboard.appendChild(card);
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
